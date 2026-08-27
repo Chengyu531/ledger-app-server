@@ -18,8 +18,8 @@ coverage.html
 .env
 .env.*
 !.env.example
-# configs/config.local.yaml
-# configs/config.*.local.yaml
+configs/config.local.yaml
+configs/config.*.local.yaml
 
 # Logs and local runtime data
 *.log
@@ -30,4 +30,3 @@ coverage.html
 .vscode/
 .DS_Store
 Thumbs.db
-1
