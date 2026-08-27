@@ -1,0 +1,33 @@
+# Go build output
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+/bin/
+/dist/
+
+# Coverage and profiling files
+coverage.out
+coverage.html
+*.prof
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+# configs/config.local.yaml
+# configs/config.*.local.yaml
+
+# Logs and local runtime data
+*.log
+/logs/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+1
