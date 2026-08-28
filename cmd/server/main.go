@@ -17,9 +17,22 @@ func main() {
 	}
 
 	// 初始化数据库
-	_, err = model.InitDB(cfg)
+	db, err := model.InitDB(cfg)
 	if err != nil {
 		log.Fatalf("初始化数据库失败: %v", err)
+	}
+
+	// 自动迁移表结构（确保新增字段同步到数据库）
+	if err := db.AutoMigrate(
+		&model.User{},
+		&model.Category{},
+		&model.Bill{},
+		&model.Template{},
+		&model.Budget{},
+	); err != nil {
+		log.Printf("数据库迁移提示: %v", err)
+	} else {
+		log.Println("数据库表结构已同步")
 	}
 
 	// 初始化系统分类

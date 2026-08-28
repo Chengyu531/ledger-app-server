@@ -3,7 +3,9 @@ package handler
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"net/http"
+	"time"
 
 	"ledger-app/internal/config"
 	"ledger-app/internal/model"
@@ -11,7 +13,24 @@ import (
 	jwtpkg "ledger-app/pkg/jwt"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
+
+// generateDefaultNickname 生成默认昵称：水豚_YYMMDD+序号
+// 示例：水豚_26082801、水豚_26082802
+func generateDefaultNickname(db *gorm.DB) string {
+	today := time.Now().Format("060102") // YYMMDD
+	prefix := fmt.Sprintf("水豚_%s", today)
+
+	// 查询当天已有多少个水豚昵称
+	var count int64
+	db.Model(&model.User{}).
+		Where("nickname LIKE ?", prefix+"%").
+		Count(&count)
+
+	seq := fmt.Sprintf("%02d", count+1)
+	return prefix + seq
+}
 
 // AuthHandler 认证处理器
 type AuthHandler struct{}
@@ -64,11 +83,17 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
+	// 未填写昵称时自动生成默认昵称：水豚_YYMMDD+序号
+	nickname := req.Nickname
+	if nickname == "" {
+		nickname = generateDefaultNickname(db)
+	}
+
 	// 创建用户
 	user := model.User{
 		Username: req.Username,
 		Password: hashPassword(req.Password),
-		Nickname: req.Nickname,
+		Nickname: nickname,
 	}
 
 	if err := db.Create(&user).Error; err != nil {
